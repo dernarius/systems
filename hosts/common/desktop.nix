@@ -8,11 +8,16 @@
 
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
-  # prebuilt autolith (github:lambda-symbolics/autolith)
   nix.settings = {
-    extra-substituters = [ "https://symbolics.cachix.org" ];
+    extra-substituters = [
+      # prebuilt autolith (github:lambda-symbolics/autolith)
+      "https://symbolics.cachix.org"
+      # prebuilt raspberry pi kernels/firmware (github:nvmd/nixos-raspberrypi)
+      "https://nixos-raspberrypi.cachix.org"
+    ];
     extra-trusted-public-keys = [
       "symbolics.cachix.org-1:Wdgpxequ4fzP4FAckIf4MqMG9OpNxWz6CttNwiGf4AI="
+      "nixos-raspberrypi.cachix.org-1:4iMO9LXa8BqhU+Rpg6LQKiGa2lsNh/j2oiYLNOQ5sPI="
     ];
   };
 
