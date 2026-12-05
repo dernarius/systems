@@ -20,18 +20,18 @@
       {
         profile.name = "default";
         profile.outputs = [
-          {
-            criteria = "AOC U32G3X XYDPAJA000474";
-            status = "disable";
-          }
+          # Both AOC U32G3X units report the same serial (XYDPAJA000474), so
+          # matching by description is ambiguous. Pin the kept one by
+          # connector (DP-2) and disable whatever is left with "*" last; the
+          # other AOC's connector moves around (DP-5/DP-6).
           {
             criteria = "Dell Inc. DELL U3225QE 3QZQKF4";
             mode = "3840x2160@120Hz";
             position = "0,0";
           }
           {
-            criteria = "DP-2";
-            mode = "3840x2160@120Hz";
+            criteria = "Acer Technologies RC271U T9VEE0012400";
+            mode = "2560x1440@60Hz";
             position = "3840,0";
           }
           {

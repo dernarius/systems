@@ -29,6 +29,17 @@ in
     pa-notify
   ];
 
+  # big amber cursor so it's easy to spot on any background
+  home.pointerCursor = {
+    enable = true;
+    package = pkgs.bibata-cursors;
+    name = "Bibata-Modern-Amber";
+    size = 48;
+    sway.enable = true;
+    gtk.enable = true;
+    x11.enable = true;
+  };
+
   wayland.windowManager.sway = {
     enable = true;
     package = null;

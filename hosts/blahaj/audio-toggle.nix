@@ -97,7 +97,7 @@ let
     else
       icon=audio-speakers
     fi
-    $notify -i "$icon" "Audio output" "Switched to $label" || true
+    $notify -t 5000 -i "$icon" "Audio output" "Switched to $label" || true
   '';
 
   toggleAudioOutputDesktop = pkgs.makeDesktopItem {
