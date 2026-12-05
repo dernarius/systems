@@ -43,6 +43,7 @@ in
       ".local/share/Steam"
       "Games"
       ".config/discord/Cache"
+      "Emulation/roms"
       # home-manager / nix profile state, recreated on activation
       ".nix-profile"
       ".local/state/nix"
