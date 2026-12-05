@@ -9,11 +9,6 @@
     v4l2-relayd
   ];
 
-  backup = {
-    encryptKey = "B64C29A6";
-    exclude = [ ];
-  };
-
   services.kanshi = {
     enable = true;
     settings = [

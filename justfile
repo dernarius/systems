@@ -133,27 +133,23 @@ anywhere host target identity="" *args: stage
 
 ### backups
 
-# the duplicity URL a host's config backs up to
-[private]
-backup-target from:
-    @nix eval --raw .#nixosConfigurations.{{ from }}.config.home-manager.users.stk.backup.target
-
-# start an incremental backup now
+# start a backup now
 backup:
-    systemctl --user start incremental-backup
+    systemctl --user start restic-backups-girlboss
 
-# start a new full backup chain
-backup-full:
-    systemctl --user start full-backup
-
-# follow the backup logs
+# follow the backup log
 backup-log:
-    journalctl --user -u incremental-backup -u full-backup -f
+    journalctl --user -u restic-backups-girlboss -f
 
-# show the backup chains of a host
-backup-status from=host:
-    PASSPHRASE= duplicity collection-status "$(just backup-target {{ from }})"
+# list this host's snapshots
+backup-status:
+    restic-girlboss snapshots
 
-# restore a host's latest backup into a directory (needs its gpg key imported)
-restore from=host dest=(env("HOME") / "restore"):
-    PASSPHRASE= duplicity restore "$(just backup-target {{ from }})" {{ dest }}
+# restore this host's latest snapshot into a directory
+restore dest=(env("HOME") / "restore"):
+    restic-girlboss restore latest --target {{ dest }}
+
+# drop a host's old snapshots, on girlboss (the clients are append-only); asks for its repo password
+backup-prune from=host:
+    ssh -t girlboss sudo -u restic restic --no-cache -r /mnt/newtent/restic/{{ from }} \
+        forget --prune --keep-hourly 48 --keep-daily 14 --keep-weekly 8 --keep-monthly 24

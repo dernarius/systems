@@ -1,9 +1,16 @@
-# duplicity backups of ~ to girlboss. The incremental runs every 2 hours;
-# `systemctl --user start full-backup` makes a new full chain.
+# restic backups of ~ to the append-only rest-server on girlboss
+# (hosts/girlboss/restic-server.nix), every 2 hours.
+#
+# Two files per host, not in the repo (copies in keepass):
+#   ~/.config/restic/password  the repository password
+#   ~/.config/restic/env       RESTIC_REST_USERNAME=<host>, RESTIC_REST_PASSWORD=...
+#
+# `restic-girlboss` is restic with this repo and its credentials set
+# (snapshots, restore, mount, ...). Append-only means no forget/prune from
+# here; that's `just backup-prune <host>` on girlboss.
 {
   config,
   lib,
-  pkgs,
   osConfig,
   ...
 }:
@@ -11,48 +18,19 @@
 let
   cfg = config.backup;
   home = config.home.homeDirectory;
+  secrets = "${config.xdg.configHome}/restic";
   # everything home-manager writes into ~ is rebuilt from this repo
   managedFiles = map (f: f.target) (lib.filter (f: f.enable) (lib.attrValues config.home.file));
-  duplicity =
-    mode:
-    lib.escapeShellArgs (
-      [
-        "${pkgs.duplicity}/bin/duplicity"
-        mode
-        "--encrypt-sign-key"
-        cfg.encryptKey
-      ]
-      ++ lib.concatMap (path: [
-        "--exclude"
-        "${home}/${path}"
-      ]) (lib.unique (cfg.exclude ++ managedFiles))
-      ++ [
-        home
-        cfg.target
-      ]
-    );
-  service = mode: {
-    Unit.Description = "duplicity ${mode} backup of ${home}";
-    Service = {
-      Type = "oneshot";
-      Environment = [ "PASSPHRASE=" ];
-      ExecStart = duplicity mode;
-    };
-  };
 in
 {
   options.backup = {
-    encryptKey = lib.mkOption {
-      type = lib.types.str;
-      description = "GPG key id used to encrypt and sign the backup.";
-    };
     exclude = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       description = "Paths relative to the home directory to leave out.";
     };
-    target = lib.mkOption {
+    repository = lib.mkOption {
       type = lib.types.str;
-      default = "scp://girlboss//mnt/newtent/stk/${osConfig.networking.hostName}";
+      default = "rest:http://qunty.fyi:8000/${osConfig.networking.hostName}/";
     };
   };
 
@@ -69,17 +47,24 @@ in
       ".nix-profile"
       ".local/state/nix"
       ".local/state/home-manager"
+      # the credentials for this very backup; they're in keepass
+      ".config/restic"
     ];
 
-    systemd.user.services.incremental-backup = service "incremental";
-    systemd.user.services.full-backup = service "full";
-
-    systemd.user.timers.backup = {
-      Install.WantedBy = [ "timers.target" ];
-      Timer = {
-        OnBootSec = "2 hours";
-        OnUnitActiveSec = "2 hours";
-        Unit = "incremental-backup.service";
+    services.restic = {
+      enable = true;
+      backups.girlboss = {
+        inherit (cfg) repository;
+        passwordFile = "${secrets}/password";
+        environmentFile = "${secrets}/env";
+        initialize = true;
+        paths = [ home ];
+        # anchored, so `Games` doesn't also drop some project's Games/ dir
+        exclude = map (path: "${home}/${path}") (lib.unique (cfg.exclude ++ managedFiles));
+        timerConfig = {
+          OnBootSec = "2 hours";
+          OnUnitActiveSec = "2 hours";
+        };
       };
     };
   };

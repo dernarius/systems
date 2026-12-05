@@ -15,6 +15,7 @@
     inputs.disko.nixosModules.disko
     ./disko.nix
     ./hardware-configuration.nix
+    ./restic-server.nix
   ];
 
   networking.hostName = "girlboss";

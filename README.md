@@ -23,6 +23,7 @@ hosts/
   girlboss/          headless NAS: ZFS pool `newtent`, docker compose services,
                      dnsmasq for tailscale; no desktop, no home-manager
     disko.nix        system SSD layout: ESP, random-key swap, LUKS ext4 root
+    restic-server.nix append-only restic rest-server the desktops back up to
 
 home/
   default.nix        the full home config: core + packages + backup
@@ -33,7 +34,7 @@ home/
     wallpaper.jpg
   packages.nix       apps, dev tools, games, firefox
   lazy.nix           launchers that build an app on first run (modrinth-app)
-  backup.nix         duplicity user services/timer (key id set per host)
+  backup.nix         restic user service/timer to girlboss
 ```
 
 ## Everyday
@@ -92,13 +93,29 @@ changes PCR 7: unlock with the passphrase once, then re-enroll the TPM with
 
 ## Backups
 
-The incremental runs every 2 hours as a user timer. Everything home-manager
-writes into `~` is excluded automatically, since it's rebuilt from this repo.
+restic backs `~` up every 2 hours (user timer) to the rest-server on
+girlboss, over tailscale. Everything home-manager writes into `~` is
+excluded automatically, since it's rebuilt from this repo. The server is
+append-only: clients can't delete snapshots, so old ones are pruned on
+girlboss with `just backup-prune <host>`.
+
+Each host needs two files, copies of which are in keepass:
+
+```
+~/.config/restic/password   repository password
+~/.config/restic/env        RESTIC_REST_USERNAME=<host>
+                            RESTIC_REST_PASSWORD=<rest-server login>
+```
+
+The logins' bcrypt hashes are in `hosts/girlboss/restic-server.nix`; for a
+new host, add one with `htpasswd -nB <host>`. The repo is created on the
+first run.
 
 ```sh
-just backup / backup-full / backup-log
-just backup-status [host]
-just restore [host] [dest]     # into ~/restore by default
+just backup / backup-log / backup-status
+just restore [dest]            # into ~/restore by default
+just backup-prune [host]
+restic-girlboss ...            # restic with this host's repo and credentials
 ```
 
 ## Migrating from the old `~/.config` repos

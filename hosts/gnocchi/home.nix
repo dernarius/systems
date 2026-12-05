@@ -3,11 +3,6 @@
 {
   home.packages = [ pkgs.brightnessctl ];
 
-  backup = {
-    encryptKey = "F1D15517";
-    exclude = [ ];
-  };
-
   programs.i3status.modules."battery 0" = {
     position = 0;
     settings.format = "%status %percentage (%consumption)";
