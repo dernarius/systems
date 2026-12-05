@@ -39,10 +39,10 @@
   # gaming mouse configuration (piper is in ./home.nix)
   services.ratbagd.enable = true;
 
-  services.avahi.publish = {
-    enable = true;
-    addresses = true;
-    workstation = true;
+  services.avahi.settings.publish = {
+    disable-publishing = false;
+    publish-addresses = true;
+    publish-workstation = true;
   };
 
   services.openssh = {

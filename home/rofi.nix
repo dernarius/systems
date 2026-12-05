@@ -7,7 +7,7 @@ in
   programs.rofi = {
     enable = true;
 
-    extraConfig = {
+    settings = {
       timeout = {
         action = "kb-cancel";
         delay = 0;

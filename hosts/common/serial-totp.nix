@@ -63,8 +63,8 @@ in
   config = lib.mkIf cfg.enable {
     assertions = [
       {
-        assertion = config.boot.initrd.systemd.enable && config.boot.initrd.systemd.tpm2.enable;
-        message = "boot.serialTotp needs the systemd initrd with TPM2 support.";
+        assertion = config.boot.initrd.systemd.tpm2.enable;
+        message = "boot.serialTotp needs TPM2 support in the initrd.";
       }
     ];
 

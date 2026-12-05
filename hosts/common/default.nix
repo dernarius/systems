@@ -12,14 +12,12 @@
   boot.loader.systemd-boot.editor = false;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # systemd initrd + Plymouth: graphical LUKS prompt, and the path to
-  # FIDO2/YubiKey (systemd-cryptenroll) and Secure Boot (lanzaboote) later.
-  # Kept on headless machines too: the boot TOTP is shown through Plymouth.
-  boot.initrd.systemd.enable = true;
+  # Plymouth in the (systemd, the only kind since 26.11) initrd: graphical
+  # LUKS prompt. Kept on headless machines too: the boot TOTP is shown
+  # through Plymouth.
   boot.plymouth.enable = true;
   # silent boot; everything still lands in the journal
   boot.consoleLogLevel = lib.mkDefault 3;
-  boot.initrd.verbose = false;
   boot.kernelParams = [
     "quiet"
     "udev.log_level=3"
