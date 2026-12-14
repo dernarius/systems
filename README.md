@@ -25,6 +25,12 @@ hosts/
                      dnsmasq for tailscale; no desktop, no home-manager
     disko.nix        system SSD layout: ESP, random-key swap, LUKS ext4 root
     restic-server.nix append-only restic rest-server the desktops back up to
+  assassin/          Raspberry Pi 5 (nixos-raspberrypi): Home Assistant; no
+                     ../common, only yubikey.nix; deployed with `just deploy`
+    disko.nix        NVMe layout: firmware partition + ext4 root
+    home-assistant.nix HA + the bravia custom component; rooms/ hold the
+                     scenes and STYRBAR remote automations
+    backup.nix       nightly restic of /var/lib/hass to girlboss
 
 home/
   default.nix        the full home config: core + packages + backup
@@ -90,7 +96,7 @@ ssh-keygen -t ed25519-sk -N "" -C "stk@$(hostname) (yubikey)"   # touch
 and in `~/.ssh/config`:
 
 ```
-Host girlboss blahaj gnocchi
+Host girlboss blahaj gnocchi assassin
 	User "stk"
 	IdentityFile ~/.ssh/id_ed25519_sk
 	IdentitiesOnly yes
@@ -103,6 +109,21 @@ per key; append `:<keyHandle>,...` from a second key to the same `stk:` line).
 There is no PIN on the key, so it's touch-only: whoever holds the YubiKey
 and a workstation's handle file gets in. `ykman fido access change-pin` and
 `ssh-keygen -O verify-required` (plus `pamu2fcfg -N`) would add a PIN.
+
+## assassin (Raspberry Pi, Home Assistant)
+
+Built from nixos-raspberrypi's `nixosSystem` on that flake's own nixpkgs pin
+(prebuilt kernels in nixos-raspberrypi.cachix.org), so it skips
+`hosts/common`, which assumes an x86 EFI machine; it only takes `yubikey.nix`.
+Home Assistant itself comes from `nixpkgs-unstable`. Integrations added in the
+UI live in `/var/lib/hass`, not in the repo.
+
+```sh
+just deploy assassin    # evaluate here, build on the Pi, switch via run0
+```
+
+The Pi builds for itself (`--build-host`), and the activation runs through
+run0, which skips authentication in an SSH session, as on every other host.
 
 ## Reinstalling girlboss (nixos-anywhere)
 
@@ -136,7 +157,10 @@ changes PCR 7: unlock with the passphrase once, then re-enroll the TPM with
 ## Backups
 
 restic backs `~` up every 2 hours (user timer) to the rest-server on
-girlboss, over tailscale. Everything home-manager writes into `~` is
+girlboss, over tailscale. assassin has no home-manager and backs up
+`/var/lib/hass` instead, nightly, from a system service
+(`hosts/assassin/backup.nix`) that stops Home Assistant for the snapshot; its
+two files are under `/root/.config/restic/`. Everything home-manager writes into `~` is
 excluded automatically, since it's rebuilt from this repo. The server is
 append-only: clients can't delete snapshots, so old ones are pruned on
 girlboss with `just backup-prune <host>`.

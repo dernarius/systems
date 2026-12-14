@@ -85,6 +85,14 @@ gc:
 repl:
     nix repl .
 
+### remote hosts
+
+# rebuild and switch a host over SSH, built on the host itself (assassin)
+deploy host target=("stk@" + host): stage
+    nixos-rebuild switch --flake .#{{ host }} \
+        --target-host {{ target }} --build-host {{ target }} \
+        --elevate run0 --no-reexec
+
 ### reinstalling over SSH (nixos-anywhere + disko)
 
 anywhere_version := "1.13.0"

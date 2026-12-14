@@ -1,5 +1,5 @@
 {
-  description = "NixOS + home-manager configs for gnocchi (laptop), blahaj (desktop) and girlboss (headless NAS)";
+  description = "NixOS + home-manager configs for gnocchi (laptop), blahaj (desktop), girlboss (headless NAS) and assassin (Raspberry Pi 5, Home Assistant)";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-26.11";
@@ -22,6 +22,12 @@
     # Common Lisp terminal agent; keeps its own tested nixpkgs pin so
     # symbolics.cachix.org hits (see hosts/common/desktop.nix). Track release tags.
     autolith.url = "github:lambda-symbolics/autolith/v0.67.57";
+    # Raspberry Pi 5 kernel/firmware/bootloader (assassin). Brings its own
+    # nixpkgs pin, which assassin is built on, so nixos-raspberrypi.cachix.org
+    # hits (see hosts/common/desktop.nix).
+    # TODO: track release tags (v1.YYYYMMDD.N); the lock still holds the
+    # untagged main rev the Pi ran before it moved into this repo.
+    nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
   };
 
   outputs =
@@ -30,6 +36,7 @@
       nixpkgs,
       nixpkgs-unstable,
       home-manager,
+      nixos-raspberrypi,
       ...
     }@inputs:
     let
@@ -73,6 +80,14 @@
         blahaj = mkDesktop ./hosts/blahaj ./home;
         # headless, no home-manager
         girlboss = mkHost [ ./hosts/girlboss ];
+        # aarch64 on nixos-raspberrypi's nixpkgs; no ./hosts/common (x86 EFI)
+        assassin = nixos-raspberrypi.lib.nixosSystem {
+          specialArgs = { inherit inputs; };
+          modules = [
+            nixos-raspberrypi.nixosModules.raspberry-pi-5.base
+            ./hosts/assassin
+          ];
+        };
       };
 
       formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt-tree;
