@@ -1,7 +1,8 @@
 # Raspberry Pi 5 running Home Assistant. Built with nixos-raspberrypi's
 # nixosSystem (see flake.nix), on its own nixpkgs pin, so it doesn't get
 # ../common: that one assumes an x86 EFI machine. Deployed over SSH with
-# `just deploy assassin`, built on the Pi itself.
+# `just deploy assassin`: built on the desktop (aarch64 through binfmt
+# emulation, ../common/desktop.nix) and copied over, never on the Pi.
 { inputs, ... }:
 
 {
@@ -30,7 +31,8 @@
   };
 
   nix.settings = {
-    # `just deploy` builds here as stk; wheel already gets root through run0
+    # `just deploy` copies unsigned, locally built paths in as stk; wheel
+    # already gets root through run0
     trusted-users = [ "@wheel" ];
     trusted-public-keys = [
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="

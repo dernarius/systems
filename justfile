@@ -87,10 +87,9 @@ repl:
 
 ### remote hosts
 
-# rebuild and switch a host over SSH, built on the host itself (assassin)
+# build a host here (aarch64 through binfmt emulation for assassin), copy it over SSH and switch
 deploy host target=("stk@" + host): stage
-    nixos-rebuild switch --flake .#{{ host }} \
-        --target-host {{ target }} --build-host {{ target }} \
+    nixos-rebuild switch --flake .#{{ host }} --target-host {{ target }} \
         --elevate run0 --no-reexec
 
 ### reinstalling over SSH (nixos-anywhere + disko)

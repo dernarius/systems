@@ -24,9 +24,8 @@
     autolith.url = "github:lambda-symbolics/autolith/v0.67.57";
     # Raspberry Pi 5 kernel/firmware/bootloader (assassin). Brings its own
     # nixpkgs pin, which assassin is built on, so nixos-raspberrypi.cachix.org
-    # hits (see hosts/common/desktop.nix).
-    # TODO: track release tags (v1.YYYYMMDD.N); the lock still holds the
-    # untagged main rev the Pi ran before it moved into this repo.
+    # hits (see hosts/common/desktop.nix). Tracks main, not release tags, so
+    # a plain `nix flake update` moves the Pi along, its NixOS release included.
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
   };
 

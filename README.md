@@ -26,7 +26,8 @@ hosts/
     disko.nix        system SSD layout: ESP, random-key swap, LUKS ext4 root
     restic-server.nix append-only restic rest-server the desktops back up to
   assassin/          Raspberry Pi 5 (nixos-raspberrypi): Home Assistant; no
-                     ../common, only yubikey.nix; deployed with `just deploy`
+                     ../common, only yubikey.nix; built on a desktop and
+                     pushed with `just deploy`
     disko.nix        NVMe layout: firmware partition + ext4 root
     home-assistant.nix HA + the bravia custom component; rooms/ hold the
                      scenes and STYRBAR remote automations
@@ -119,11 +120,15 @@ Home Assistant itself comes from `nixpkgs-unstable`. Integrations added in the
 UI live in `/var/lib/hass`, not in the repo.
 
 ```sh
-just deploy assassin    # evaluate here, build on the Pi, switch via run0
+just deploy assassin    # build here, copy to the Pi, switch via run0
 ```
 
-The Pi builds for itself (`--build-host`), and the activation runs through
-run0, which skips authentication in an SSH session, as on every other host.
+The Pi never builds anything: the desktops build aarch64 through binfmt
+emulation (`boot.binfmt.emulatedSystems` in `hosts/common/desktop.nix`),
+mostly just fetching from the caches, and `nixos-rebuild --target-host` copies
+the closure over. stk is a trusted user on the Pi so it can import those
+unsigned paths; the activation runs through run0, which skips authentication
+in an SSH session, as on every other host.
 
 ## Reinstalling girlboss (nixos-anywhere)
 
