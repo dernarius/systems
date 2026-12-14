@@ -23,7 +23,7 @@ in
     htpasswd-file = pkgs.writeText "restic-htpasswd" ''
       gnocchi:$2y$05$A62FXP41wk/I.wvjuSmZNOM2/mTe9GJ7A5pwDHmxp.Q6IRG2yX9uS
       blahaj:$2y$05$1KV1c/rcPBpTs6YUyn4X2eXZ.SMcGiX5KdUHA5f.T9jeDg1GMnl0O
-      assassin:$2y$05$mgIVwWZG4fO.WzaxNneqSuS602y2yWmYYBYfs7spJ3f/2hT7brCBO
+      assassin:$2y$05$6OpTYx01E6Geh2sNsP5D4eGCcRyGqoL1G4zqdLpF1BR2.YMUt/2d6
     '';
   };
 
