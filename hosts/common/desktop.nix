@@ -71,7 +71,8 @@
   programs.wshowkeys.enable = true;
 
   # hyprlock (configured in home/hyprlock.nix) authenticates through this
-  security.pam.services.hyprlock = { };
+  # with the YubiKey too: touch it instead of typing (./yubikey.nix)
+  security.pam.services.hyprlock.u2f.enable = true;
 
   programs.thunar = {
     enable = true;

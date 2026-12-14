@@ -4,6 +4,9 @@
 { lib, pkgs, ... }:
 
 {
+  # SSH (keys, sshd), hyprlock unlock, sudo/run0 over SSH
+  imports = [ ./yubikey.nix ];
+
   # ZFS hosts override this with a kernel ZFS supports
   boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
   boot.loader.systemd-boot.enable = true;
@@ -58,10 +61,7 @@
       "wheel"
     ];
     shell = pkgs.zsh;
-    openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEQ35CctJE0EAAABaMp1l4dK5jMNRJ4Pvv9fQjN8J2W3 stk@gnocchi"
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFaHTcU7g2QVepww3v4un7pJlUU6XILcmgjM2dN//1Ny stk@blahaj"
-    ];
+    # SSH keys: ./yubikey.nix
   };
 
   environment.systemPackages = [

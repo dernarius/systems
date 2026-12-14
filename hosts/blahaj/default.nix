@@ -45,12 +45,6 @@
     publish-workstation = true;
   };
 
-  services.openssh = {
-    enable = true;
-    openFirewall = true;
-    settings.PasswordAuthentication = false;
-  };
-
   services.ollama = {
     enable = true;
     package = pkgs-unstable.ollama-rocm;

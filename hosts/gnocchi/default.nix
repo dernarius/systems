@@ -19,6 +19,10 @@
 
   services.hardware.bolt.enable = true;
 
+  # sshd (../common/yubikey.nix) only over tailscale, not on random wifi
+  services.openssh.openFirewall = false;
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
+
   services.logind.settings.Login = {
     HandleLidSwitch = "suspend-then-hibernate";
     HandleLidSwitchDocked = "ignore";
