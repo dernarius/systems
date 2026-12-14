@@ -4,6 +4,14 @@
   lib,
   ...
 }:
+
+let
+  tvModePort = 2222;
+  # Public halves of the keys allowed to toggle TV mode (and nothing else).
+  # `ssh-keygen -t ed25519 -f ~/.ssh/id_tv` on the device, paste the .pub here.
+  tvModeKeys = [
+  ];
+in
 {
   environment.systemPackages = with pkgs; [
     (writeShellScriptBin "toggle-tv-mode" ''
@@ -104,43 +112,31 @@
     }
   ];
 
-  systemd.services.mode-switcher-api = {
-    description = "HTTP API for TV Mode Switching";
-    wantedBy = [ "multi-user.target" ];
-    after = [ "network.target" ];
-
-    path = [
-      "/run/wrappers"
-      "/run/current-system/sw"
-    ];
-
-    serviceConfig = {
-      User = "stk"; # IMPORTANT: Run as your user so the sudo rules work!
-      Restart = "always";
-    };
-
-    script = ''
-      ${pkgs.python3}/bin/python -c '
-      import http.server, socketserver, subprocess
-
-      class APIHandler(http.server.BaseHTTPRequestHandler):
-          def do_GET(self):
-              if self.path == "/toggle":
-                  self.send_response(200)
-                  self.send_header("Content-type", "text/plain")
-                  self.end_headers()
-                  self.wfile.write(b"Executing toggle script...\n")
-                  
-                  # Run the script in the background so the HTTP request finishes instantly
-                  subprocess.Popen(["/run/current-system/sw/bin/toggle-tv-mode"])
-              else:
-                  self.send_response(404)
-                  self.end_headers()
-
-      # Listen on all network interfaces on port 8080
-      print("Starting Mode Switcher API on port 8080...")
-      socketserver.TCPServer(("", 8080), APIHandler).serve_forever()
-      '
-    '';
-  };
+  # Remote toggle over SSH: a second sshd port whose only possible action is
+  # toggle-tv-mode, as stk. Port 22 stays security-key-only (../common/yubikey.nix);
+  # here a plain ed25519 key (phone, remote, Home Assistant...) is accepted, but
+  # only from tvModeKeys: ~/.ssh/authorized_keys isn't read on this port, so
+  # nothing stk can write gives a shell through it.
+  #
+  #   ssh -p 2222 -i ~/.ssh/id_tv stk@blahaj
+  services.openssh.ports = [
+    22
+    tvModePort
+  ];
+  services.openssh.extraConfig = ''
+    Match LocalPort ${toString tvModePort}
+      AuthorizedKeysFile /etc/ssh/tv-mode-keys
+      PubkeyAcceptedAlgorithms ssh-ed25519
+      ForceCommand /run/current-system/sw/bin/toggle-tv-mode
+      PermitTTY no
+      AllowTcpForwarding no
+      AllowStreamLocalForwarding no
+      AllowAgentForwarding no
+      X11Forwarding no
+      PermitTunnel no
+      PermitUserRC no
+  '';
+  environment.etc."ssh/tv-mode-keys".text = lib.concatMapStrings (
+    key: "restrict,command=\"/run/current-system/sw/bin/toggle-tv-mode\" ${key}\n"
+  ) tvModeKeys;
 }

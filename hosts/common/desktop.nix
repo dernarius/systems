@@ -24,7 +24,7 @@
   };
 
   networking.firewall.allowedTCPPorts = [
-    # development stuff (8080 is also the TV mode switcher API on blahaj)
+    # development stuff
     6969
     8000
     8080
