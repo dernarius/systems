@@ -1,10 +1,11 @@
-# YubiKey (FIDO2-only Security Key): SSH between all machines, hyprlock
-# unlock, and passwordless sudo/run0 over SSH.
+# YubiKey (FIDO2-only Security Key): SSH between all machines, hyprlock and
+# local run0 by touch, passwordless run0 over SSH. sudo always asks for the
+# password.
 #
 # sshd only accepts security-key (sk-*) keys, so every remote session was
-# opened with the YubiKey touched. sudo and run0 skip the password exactly
-# when they are called from a remote logind session; local sessions (and
-# processes outside any session, like user services) still need the password.
+# opened with the YubiKey touched. run0 (polkit) skips authentication exactly
+# when called from a remote logind session; locally it takes a touch or the
+# password (./desktop.nix).
 {
   config,
   lib,
@@ -27,22 +28,7 @@ let
     stk:z6RTl8MY7BXcwd0hrmjVyTFp1K+BwmPJ0ya84V9jaVo1fbV+SvqEEI3NG7xnamM4csudyrGZak9rq/1Je/pMgw==,32TXAL6KR0Wiip6nS2wODlEy98kypPlv7t3408o9YZq1AI9Oj8kgllIWxfojhvzyzDnhIGodIVQQJAKlhNZK7g==,es256,+presence
   '';
 
-  busctl = "${config.systemd.package}/bin/busctl";
   loginctl = "${config.systemd.package}/bin/loginctl";
-
-  # For pam_exec: succeeds iff the process running PAM (our parent, sudo) is
-  # in a remote logind session. logind takes the session from the process's
-  # cgroup, which the user can't move into another session's scope.
-  inRemoteSession = pkgs.writeShellScript "in-remote-session" ''
-    unset DBUS_SYSTEM_BUS_ADDRESS
-    path=$(${busctl} call org.freedesktop.login1 /org/freedesktop/login1 \
-      org.freedesktop.login1.Manager GetSessionByPID u "$PPID") || exit 1
-    path=''${path#o \"}
-    path=''${path%\"}
-    remote=$(${busctl} get-property org.freedesktop.login1 "$path" \
-      org.freedesktop.login1.Session Remote) || exit 1
-    [ "$remote" = "b true" ]
-  '';
 in
 {
   users.users.stk.openssh.authorizedKeys.keys = sshKeys;
@@ -60,19 +46,9 @@ in
     };
   };
 
-  # sudo: no password in a remote session
-  security.pam.services.sudo.rules.auth.remote-session = {
-    order = config.security.pam.services.sudo.rules.auth.unix.order - 50;
-    control = "sufficient";
-    modulePath = "${pkgs.linux-pam}/lib/security/pam_exec.so";
-    args = [
-      "quiet"
-      "${inRemoteSession}"
-    ];
-  };
-
-  # run0 (and anything else asking polkit): same rule. subject.session is the
-  # caller's logind session.
+  # run0 (and anything else asking polkit) in an SSH session: no prompt.
+  # subject.session is the caller's logind session; logind takes it from the
+  # process's cgroup, which the user can't move into another session's scope.
   security.polkit.extraConfig = ''
     polkit.addRule(function (action, subject) {
       if (!subject.isInGroup("wheel") || !subject.session) return polkit.Result.NOT_HANDLED;
@@ -84,9 +60,9 @@ in
     });
   '';
 
-  # hyprlock: touch the key instead of typing the password. Only hyprlock
-  # uses it; security.pam.u2f.enable stays off so no other service does.
-  # (enabled for it in ./desktop.nix)
+  # Touch the key instead of typing the password: enabled per service in
+  # ./desktop.nix (hyprlock, polkit-1). security.pam.u2f.enable stays off so
+  # nothing else (sudo, login) takes the key.
   security.pam.u2f.settings = {
     authfile = u2fKeys;
     origin = "pam://stk";

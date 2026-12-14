@@ -15,7 +15,7 @@ hosts/
                      bluetooth, keyd, thunar, steam (gaming.nix)
     secure-boot.nix  lanzaboote + boot TOTP, imported per host
     serial-totp.nix  boot TOTP as text lines on a serial/USB-serial port (headless)
-    yubikey.nix      sshd + keys, hyprlock unlock, sudo/run0 over SSH
+    yubikey.nix      sshd + keys, hyprlock/run0 by touch, run0 over SSH
   gnocchi/           ThinkPad: nixos-hardware, tlp, lid/upower, fprint, ollama-vulkan
     home.nix         laptop-only home bits: kanshi, batsignal, touchpad, battery
   blahaj/            desktop: AMD, xpadneo, ratbagd, sshd, ollama-rocm, TV mode
@@ -72,9 +72,10 @@ The key is FIDO2-only (no PIV/OpenPGP), so everything goes through FIDO2
   passwords. Each workstation has its own `~/.ssh/id_ed25519_sk` (a handle,
   useless without the YubiKey); the public halves are in `sshKeys`. gnocchi's
   sshd listens on tailscale only.
-- **sudo / run0**: no password in an SSH session (logind `Remote=yes`, which
-  only sshd creates, and sshd only lets the YubiKey in). Local sessions still
-  ask for the password.
+- **run0**: no prompt in an SSH session (logind `Remote=yes`, which only
+  sshd creates, and sshd only lets the YubiKey in). Locally, touch the key
+  (or type the password without it); same for GUI polkit prompts.
+- **sudo**: always the password.
 - **hyprlock**: touch the key instead of typing. While the key is plugged
   in, hyprlock waits for the touch first (~30s, or until it's pulled out)
   before taking a password. One credential for every machine, in `u2fKeys`.
@@ -112,7 +113,7 @@ pool drives aren't in the disko config and are never touched.
 
 ```sh
 just anywhere-test girlboss          # build it, check disko's layout in a VM
-# on girlboss: stop the compose stack, then `sudo zpool export newtent`
+# on girlboss: stop the compose stack, then `run0 zpool export newtent`
 just stash girlboss                  # tailscale state + ~stk -> ~/stash/girlboss
 just anywhere girlboss stk@192.168.88.247
 ```

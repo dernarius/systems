@@ -1,7 +1,7 @@
 # Graphical machines: sway, greetd, audio, bluetooth, gaming. Imported for
 # every host that also gets home-manager (see mkDesktop in flake.nix);
 # headless machines only get ./default.nix.
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   imports = [ ./gaming.nix ];
@@ -73,6 +73,14 @@
   # hyprlock (configured in home/hyprlock.nix) authenticates through this
   # with the YubiKey too: touch it instead of typing (./yubikey.nix)
   security.pam.services.hyprlock.u2f.enable = true;
+
+  # polkit (run0, GUI prompts) locally: touch the YubiKey, or the password
+  # without it. NixOS lets the agent helper reach /dev/hidraw for this.
+  security.pam.services.polkit-1 = {
+    u2f.enable = true;
+    # "Please touch the device." in run0's terminal
+    rules.auth.u2f.settings.cue = lib.mkForce true;
+  };
 
   programs.thunar = {
     enable = true;

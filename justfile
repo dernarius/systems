@@ -92,7 +92,7 @@ anywhere_version := "1.13.0"
 # copy the state that lives only on a host's system drive to ~/stash/<host>
 stash host:
     mkdir -p ~/stash/{{ host }}
-    ssh {{ host }} 'sudo tar -C / -cpf - var/lib/tailscale home/stk' | tar -C ~/stash/{{ host }} -xpf -
+    ssh {{ host }} 'run0 tar -C / -cpf - var/lib/tailscale home/stk' | tar -C ~/stash/{{ host }} -xpf -
     du -sh ~/stash/{{ host }}/*
 
 # build a host and boot its disko layout in a VM, without touching the target
@@ -151,5 +151,5 @@ restore dest=(env("HOME") / "restore"):
 
 # drop a host's old snapshots, on girlboss (the clients are append-only); asks for its repo password
 backup-prune from=host:
-    ssh -t girlboss sudo -u restic restic --no-cache -r /mnt/newtent/restic/{{ from }} \
+    ssh -t girlboss run0 -u restic restic --no-cache -r /mnt/newtent/restic/{{ from }} \
         forget --prune --keep-hourly 48 --keep-daily 14 --keep-weekly 8 --keep-monthly 24
