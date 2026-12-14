@@ -19,6 +19,7 @@ let
   # YubiKey.
   sshKeys = [
     "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIHv5AXj5Fm7cvgIGEkIq3MtiMFPKYFhYLhZRYmeinVpVAAAABHNzaDo= stk@blahaj (yubikey)"
+    "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIFMgBooczD0RPdRGJx1ROBJdTyCWGJMpoWXDtkNcM/SUAAAABHNzaDo= stk@gnocchi (yubikey)"
   ];
 
   # `pamu2fcfg -u stk -o pam://stk -i pam://stk`. The fixed origin/appid
