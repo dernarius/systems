@@ -69,7 +69,11 @@
     pkgs.age
     # Secure Boot key management (see ./secure-boot.nix)
     pkgs.sbctl
+    pkgs.yubikey-manager
   ];
+
+  # smart-card daemon; ykman needs it for the OATH/PIV/OpenPGP applets
+  services.pcscd.enable = true;
 
   # zsh isn't managed by home-manager, so shell hooks are set up system-wide
   programs.zsh.enable = true;

@@ -19,7 +19,7 @@ hosts/
     home.nix         laptop-only home bits: kanshi, batsignal, touchpad, battery
   blahaj/            desktop: AMD, xpadneo, ratbagd, sshd, ollama-rocm, TV mode
     home.nix         desktop-only home bits: kanshi monitors, amdgpu_top, piper
-    audio-toggle.nix toggle-audio-output between the two DACs
+    audio-toggle.nix toggle-audio-output between speakers and headphones
   girlboss/          headless NAS: ZFS pool `newtent`, docker compose services,
                      dnsmasq for tailscale; no desktop, no home-manager
     disko.nix        system SSD layout: ESP, random-key swap, LUKS ext4 root
