@@ -12,7 +12,7 @@ hosts/
   common/            NixOS settings every machine needs (boot, nix, user, docker,
                      tailscale, avahi, ...)
     desktop.nix      graphical machines only: greetd, swayfx, pipewire,
-                     bluetooth, keyd, thunar, steam (gaming.nix)
+                     bluetooth, keyd, thunar, beep (pcspkr), steam (gaming.nix)
     secure-boot.nix  lanzaboote + boot TOTP, imported per host
     serial-totp.nix  boot TOTP as text lines on a serial/USB-serial port (headless)
     yubikey.nix      sshd + keys, hyprlock/run0 by touch, run0 over SSH

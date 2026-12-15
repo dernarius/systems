@@ -6,7 +6,4 @@
     ./packages.nix
     ./backup.nix
   ];
-
-  # keeps using ~/.config/syncthing (device id, folders) when it exists
-  services.syncthing.enable = true;
 }

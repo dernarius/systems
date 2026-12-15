@@ -28,12 +28,6 @@
     6969
     8000
     8080
-    # syncthing (runs from home-manager, which can't open ports)
-    22000
-  ];
-  networking.firewall.allowedUDPPorts = [
-    22000
-    21027
   ];
 
   programs.gnupg.agent = {
@@ -108,6 +102,18 @@
   services.blueman.enable = true;
 
   services.gnome.gnome-keyring.enable = true;
+
+  # PC speaker for `beep`. NixOS's modprobe.d carries Ubuntu's blacklist,
+  # which keeps pcspkr from autoloading; naming it here loads it anyway.
+  # beep writes to the speaker's evdev node, so give that to the beep group
+  # (the rule beep's upstream ships) instead of making beep setuid.
+  boot.kernelModules = [ "pcspkr" ];
+  environment.systemPackages = [ pkgs.beep ];
+  users.groups.beep = { };
+  users.users.stk.extraGroups = [ "beep" ];
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="input", ATTRS{name}=="PC Speaker", ENV{DEVNAME}!="", GROUP="beep", MODE="0620"
+  '';
 
   services.keyd = {
     enable = true;

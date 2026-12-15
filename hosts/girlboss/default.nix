@@ -48,7 +48,6 @@
     unzip
     wget
     zfs
-    syncthing
     macchina
     abcde
     zellij
