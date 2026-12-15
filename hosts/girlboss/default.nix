@@ -16,6 +16,7 @@
     ./disko.nix
     ./hardware-configuration.nix
     ./restic-server.nix
+    ./offshore-share.nix
   ];
 
   networking.hostName = "girlboss";

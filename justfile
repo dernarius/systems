@@ -92,6 +92,11 @@ deploy host target=("stk@" + host): stage
     nixos-rebuild switch --flake .#{{ host }} --target-host {{ target }} \
         --elevate run0 --no-reexec
 
+# build offshore's one-off installer SD image (aarch64 through binfmt emulation)
+offshore-installer: stage
+    nix build .#packages.aarch64-linux.offshore-installer
+    @ls -lh result/sd-image/
+
 ### reinstalling over SSH (nixos-anywhere + disko)
 
 anywhere_version := "1.13.0"

@@ -1,5 +1,5 @@
 {
-  description = "NixOS + home-manager configs for gnocchi (laptop), blahaj (desktop), girlboss (headless NAS) and assassin (Raspberry Pi 5, Home Assistant)";
+  description = "NixOS + home-manager configs for gnocchi (laptop), blahaj (desktop), girlboss (headless NAS), assassin (Raspberry Pi 5, Home Assistant) and offshore (Orange Pi Zero3, offsite backups)";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-26.11";
@@ -9,7 +9,7 @@
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # declarative partitioning (girlboss, installed with nixos-anywhere)
+    # declarative partitioning (girlboss, offshore; installed with nixos-anywhere)
     disko = {
       url = "github:nix-community/disko/v1.13.0";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -87,7 +87,22 @@
             ./hosts/assassin
           ];
         };
+        # aarch64 (Orange Pi Zero3) on the main nixpkgs; no ./hosts/common either
+        offshore = nixpkgs.lib.nixosSystem {
+          specialArgs = { inherit inputs; };
+          modules = [ ./hosts/offshore ];
+        };
       };
+
+      # one-off SD card that installs offshore: `just offshore-installer`
+      packages.aarch64-linux.offshore-installer =
+        (nixpkgs.lib.nixosSystem {
+          specialArgs = {
+            inherit inputs;
+            sshKeys = self.nixosConfigurations.offshore.config.users.users.stk.openssh.authorizedKeys.keys;
+          };
+          modules = [ ./hosts/offshore/installer.nix ];
+        }).config.system.build.sdImage;
 
       formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt-tree;
     };

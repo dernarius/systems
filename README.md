@@ -25,6 +25,7 @@ hosts/
                      dnsmasq for tailscale; no desktop, no home-manager
     disko.nix        system SSD layout: ESP, random-key swap, LUKS ext4 root
     restic-server.nix append-only restic rest-server the desktops back up to
+    offshore-share.nix read-only rsync module offshore pulls the repos from
   assassin/          Raspberry Pi 5 (nixos-raspberrypi): Home Assistant; no
                      ../common, only yubikey.nix; built on a desktop and
                      pushed with `just deploy`
@@ -32,6 +33,13 @@ hosts/
     home-assistant.nix HA + the bravia custom component; rooms/ hold the
                      scenes and STYRBAR remote automations
     backup.nix       nightly restic of /var/lib/hass to girlboss
+  offshore/          Orange Pi Zero3 (1 GB) at the other site: offsite copy of
+                     girlboss's restic repos on a USB SSD; plain nixpkgs, no
+                     ../common, only yubikey.nix; pushed with `just deploy`
+    board.nix        U-Boot in SPI flash, extlinux, USB root, `flash-uboot`
+    disko.nix        SSD layout: ext4 /boot + btrfs (@root, @nix, @backup)
+    pull.nix         nightly rsync pull from girlboss + btrbk snapshots
+    installer.nix    one-off installer SD image (`just offshore-installer`)
 
 home/
   default.nix        the full home config: core + packages + backup
@@ -97,7 +105,7 @@ ssh-keygen -t ed25519-sk -N "" -C "stk@$(hostname) (yubikey)"   # touch
 and in `~/.ssh/config`:
 
 ```
-Host girlboss blahaj gnocchi assassin
+Host girlboss blahaj gnocchi assassin offshore
 	User "stk"
 	IdentityFile ~/.ssh/id_ed25519_sk
 	IdentitiesOnly yes
@@ -188,6 +196,65 @@ just restore [dest]            # into ~/restore by default
 just backup-prune [host]
 restic-girlboss ...            # restic with this host's repo and credentials
 ```
+
+## offshore (offsite backups)
+
+An Orange Pi Zero3 with a USB SSD at the other site keeps a copy of
+girlboss's restic repos (`hosts/offshore/pull.nix`). It **pulls**: nightly,
+rsync mirrors `/mnt/newtent/restic` from a read-only rsync module on girlboss
+(`hosts/girlboss/offshore-share.nix`, tailnet only), and after each sync that
+finished, btrbk takes a read-only snapshot (kept 14 days, 8 weeks, 12
+months). girlboss has no way to log in to offshore, so a compromised girlboss
+can't delete the offsite copy. The repos stay restic-encrypted and no restic
+password goes there; to test a restore, point a client's restic at a
+snapshot copied off the box.
+
+Two files, not in the repo, holding the same password (copy in keepass):
+
+```
+girlboss: /etc/rsyncd.secrets              offshore:<password>   (root, 0600)
+offshore: /etc/offshore/rsync-password     <password>            (root, 0600)
+```
+
+```sh
+just deploy offshore                       # like assassin: built here, binfmt
+ssh offshore systemctl status offshore-pull btrbk-offshore
+ssh offshore run0 btrbk -c /etc/btrbk/offshore.conf list snapshots
+```
+
+Nothing alerts on a failed pull: check `offshore-pull` now and then.
+
+### Installing offshore
+
+The boot ROM can't boot from USB, so U-Boot goes into the board's SPI flash
+and boots the SSD from there. A microSD card is needed once, for the
+installer:
+
+```sh
+just offshore-installer                    # result/sd-image/*.img, with U-Boot
+run0 dd if=result/sd-image/nixos-image-sd-card-*.img of=/dev/<card> bs=4M conv=fsync status=progress
+```
+
+Card, SSD, Ethernet in; power on. It comes up as `offshore-installer` on
+DHCP with root SSH for the YubiKey handles. Then, with its LAN IP:
+
+```sh
+ssh root@<ip> flash-uboot                  # U-Boot into the SPI flash
+nix run github:nix-community/nixos-anywhere/1.13.0 -- \
+    --flake .#offshore --target-host root@<ip> \
+    --phases disko,install --build-on local
+ssh root@<ip> poweroff                     # then pull the card and power on
+```
+
+On the new system (`ssh stk@<ip>`):
+
+- `run0 tailscale up`, then turn off key expiry for it in the admin console
+- write `/etc/offshore/rsync-password`, and `/etc/rsyncd.secrets` on girlboss
+- `run0 systemctl start offshore-pull` and follow it with `journalctl -fu
+  offshore-pull`: do the first, full sync at home over the LAN, then take the
+  box to the other site
+
+U-Boot itself only changes with `flash-uboot`, never with a deploy.
 
 ## Migrating from the old `~/.config` repos
 
