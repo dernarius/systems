@@ -10,6 +10,7 @@ let
   # Public halves of the keys allowed to toggle TV mode (and nothing else).
   # `ssh-keygen -t ed25519 -f ~/.ssh/id_tv` on the device, paste the .pub here.
   tvModeKeys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKncNQOxKL95d3iR3t5yRhnmGP5XyvjmEEz1f1IFmzkk phone-tv"
   ];
 in
 {
@@ -136,7 +137,12 @@ in
       PermitTunnel no
       PermitUserRC no
   '';
-  environment.etc."ssh/tv-mode-keys".text = lib.concatMapStrings (
-    key: "restrict,command=\"/run/current-system/sw/bin/toggle-tv-mode\" ${key}\n"
-  ) tvModeKeys;
+  # mode makes this a real file instead of a /nix/store symlink: sshd's
+  # StrictModes rejects key files under the group-writable /nix/store.
+  environment.etc."ssh/tv-mode-keys" = {
+    mode = "0444";
+    text = lib.concatMapStrings (
+      key: "restrict,command=\"/run/current-system/sw/bin/toggle-tv-mode\" ${key}\n"
+    ) tvModeKeys;
+  };
 }
