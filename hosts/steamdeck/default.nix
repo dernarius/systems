@@ -6,7 +6,7 @@
 # has passwordless sudo. Locally built paths are signed with the `pupa` key
 # so the untrusted updater can copy them in: `just deploy-steamdeck`.
 # Installed from an offline ISO (./installer.nix, `just steamdeck-installer`).
-{ inputs, pkgs, ... }:
+{ inputs, lib, pkgs, ... }:
 
 {
   imports = [
@@ -18,6 +18,26 @@
   hardware.graphics.enable32Bit = true;
 
   nixpkgs.config.allowUnfree = true;
+
+  # Jovian swaps in Valve's pipewire fork but keeps nixpkgs' patches; the
+  # unstable libcamera-0.8 compat patch doesn't apply to it, and Valve's tree
+  # already handles libcamera >= 0.8 itself. Drop once Jovian/nixpkgs agree.
+  # (Jovian's packages live in their own scope, so this has to run after its
+  # overlay: mkAfter.)
+  nixpkgs.overlays = lib.mkAfter [
+    (final: prev: {
+      jovianPackages = prev.jovianPackages.overrideScope (
+        jfinal: jprev: {
+          pipewire = jprev.pipewire.overrideAttrs (old: {
+            patches = builtins.filter (
+              p: !(lib.hasSuffix "libcamera-0.8-compat.patch" (toString p))
+            ) (old.patches or [ ]);
+          });
+        }
+      );
+    })
+  ];
+
   nix.settings.trusted-public-keys = [
     "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
     # `just deploy-steamdeck` signs with this one
@@ -88,10 +108,10 @@
   services.avahi = {
     enable = true;
     openFirewall = true;
-    publish = {
-      enable = true;
-      addresses = true;
-      workstation = true;
+    settings.publish = {
+      disable-publishing = false;
+      publish-addresses = true;
+      publish-workstation = true;
     };
   };
 
