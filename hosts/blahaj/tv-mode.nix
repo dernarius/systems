@@ -39,8 +39,12 @@ in
         fi
       }
 
+      # the desk's default sink, by name (IDs change), to go back to afterwards
+      DESK_SINK_FILE="$XDG_RUNTIME_DIR/tv-mode-desk-sink"
+
       if [ "$CURRENT_TTY" -eq 1 ]; then
         echo "Switching to TV Mode..."
+        ${pkgs.pulseaudio}/bin/pactl get-default-sink > "$DESK_SINK_FILE"
         pkill steam
         sleep 2 
 
@@ -57,7 +61,9 @@ in
         (
           sleep 1
           sudo ${pkgs.systemd}/bin/systemctl stop tv-session.service
-          set_audio_default "ArturiaMsd Analog Stereo"
+          # speakers if there's nothing saved or that sink was unplugged
+          ${pkgs.pulseaudio}/bin/pactl set-default-sink "$(cat "$DESK_SINK_FILE")" ||
+            toggle-audio-output speakers
           sudo ${pkgs.kbd}/bin/chvt 1
           nohup steam > /dev/null 2>&1 &
         ) </dev/null >/dev/null 2>&1 & disown
@@ -87,11 +93,18 @@ in
       ];
 
       # The magic command. Adjust the -W and -H to your TV's resolution.
+      # 4K120 with full chroma needs HDMI 2.1 (FRL), in amdgpu since Linux 7.4.
+      # --adaptive-sync turns on VRR (48-120 Hz on this TV), and amdgpu only
+      # signals ALLM (the TV's low-latency mode) while VRR is active.
+      # HDR in games also needs the WSI layer (programs.gamescope.enableWsi below),
+      # which only the configured Steam package has in its FHS environment.
       # You may need to verify the output name (-O) is exactly HDMI-A-1 using swaymsg -t get_outputs
-      ExecStart = "${pkgs.gamescope}/bin/gamescope -e -W 3840 -H 2160 -r 60 -O HDMI-A-1 -- ${pkgs.libcap}/bin/capsh --caps= -- -c 'exec ${pkgs.steam}/bin/steam -gamepadui'";
+      ExecStart = "${pkgs.gamescope}/bin/gamescope -e -W 3840 -H 2160 -r 120 --adaptive-sync --hdr-enabled -O HDMI-A-1 -- ${pkgs.libcap}/bin/capsh --caps= -- -c 'exec ${config.programs.steam.package}/bin/steam -gamepadui'";
       Restart = "no";
     };
   };
+
+  programs.gamescope.enableWsi = true;
 
   security.sudo.extraRules = [
     {

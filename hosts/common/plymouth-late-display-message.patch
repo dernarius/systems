@@ -1,0 +1,31 @@
+diff -ru a/src/main.c b/src/main.c
+--- a/src/main.c	2026-12-26 15:15:15.855304673 +0200
++++ b/src/main.c	2026-12-26 15:15:15.908302454 +0200
+@@ -1162,6 +1162,8 @@
+                         ply_trace ("pixel display added after splash loaded, so attaching to splash");
+                         ply_boot_splash_add_pixel_display (state->boot_splash, display);
+ 
++                        /* the new display hasn't seen the messages sent so far */
++                        show_messages (state);
+                         update_display (state);
+                 }
+         }
+diff -ru a/src/plugins/splash/two-step/plugin.c b/src/plugins/splash/two-step/plugin.c
+--- a/src/plugins/splash/two-step/plugin.c	2026-12-26 15:15:15.857266513 +0200
++++ b/src/plugins/splash/two-step/plugin.c	2026-12-26 15:15:15.908759273 +0200
+@@ -727,6 +727,15 @@
+                 ply_trace ("this theme has no throbber\n");
+         }
+ 
++        /* Messages go below the animation, which never starts on a display
++         * that is added while a prompt is up; work out its position up front.
++         */
++        view->animation_bottom = plugin->animation_vertical_alignment * screen_height;
++        if (view->progress_animation != NULL)
++                view->animation_bottom += ply_progress_animation_get_height (view->progress_animation) / 2;
++        else if (view->throbber != NULL)
++                view->animation_bottom += ply_throbber_get_height (view->throbber) / 2;
++
+         if (plugin->mode_settings[plugin->mode].title) {
+                 ply_label_set_text (view->title_label,
+                                     _ (plugin->mode_settings[plugin->mode].title));

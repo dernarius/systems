@@ -47,8 +47,10 @@
   security.pam.services.su.fprintAuth = false;
   security.pam.services.hyprlock.fprintAuth = false;
 
+  # Disabled 2026-12-26: ollama-vulkan fails to build. Before re-enabling, check
+  # whether it's still broken: nix build --inputs-from . nixpkgs-unstable#ollama-vulkan
   services.ollama = {
-    enable = true;
+    enable = false;
     package = pkgs-unstable.ollama-vulkan;
   };
 

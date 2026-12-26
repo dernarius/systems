@@ -16,7 +16,7 @@ hosts/
     secure-boot.nix  lanzaboote + boot TOTP, imported per host
     serial-totp.nix  boot TOTP as text lines on a serial/USB-serial port (headless)
     yubikey.nix      sshd + keys, hyprlock/run0 by touch, run0 over SSH
-  gnocchi/           ThinkPad: nixos-hardware, tlp, lid/upower, fprint, ollama-vulkan
+  gnocchi/           ThinkPad: nixos-hardware, tlp, lid/upower, fprint, ollama-vulkan (disabled, broken build)
     home.nix         laptop-only home bits: kanshi, batsignal, touchpad, battery
   blahaj/            desktop: AMD, xpadneo, ratbagd, sshd, ollama-rocm, TV mode
     home.nix         desktop-only home bits: kanshi monitors, amdgpu_top, piper
