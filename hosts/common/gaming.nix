@@ -1,4 +1,6 @@
 {
+  imports = [ ./retroarch.nix ];
+
   # also turns on 32-bit graphics and steam-hardware udev rules
   programs.steam = {
     enable = true;
