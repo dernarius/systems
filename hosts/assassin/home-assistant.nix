@@ -34,13 +34,13 @@ in
       (pkgs.buildHomeAssistantComponent rec {
         owner = "cmos486";
         domain = "bravia_rest_api";
-        version = "1.5.5";
+        version = "1.8.0";
 
         src = pkgs.fetchFromGitHub {
           owner = "cmos486";
           repo = "Bravia-REST-API";
           rev = "v${version}";
-          hash = "sha256-hlXQNevDWIHoeud+IzzlADtJtcGm1kuAyONKmKQOka4=";
+          hash = "sha256-u+/4H4xbeNfv6Dvr1X8tVb4ozrbkJWq1tIV8QY+vBII=";
         };
       })
     ];

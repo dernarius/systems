@@ -32,6 +32,7 @@ hosts/
     disko.nix        NVMe layout: firmware partition + ext4 root
     home-assistant.nix HA + the bravia custom component; rooms/ hold the
                      scenes and STYRBAR remote automations
+    tv-mode.nix      blahaj's TV mode follows the TV's HDMI 4 input, over SSH
     backup.nix       nightly restic of /var/lib/hass to girlboss
   offshore/          Orange Pi Zero3 (1 GB) at the other site: offsite copy of
                      girlboss's restic repos on a USB SSD; plain nixpkgs, no

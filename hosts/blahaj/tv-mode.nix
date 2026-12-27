@@ -43,6 +43,15 @@ in
       # the desk's default sink, by name (IDs change), to go back to afterwards
       DESK_SINK_FILE="$XDG_RUNTIME_DIR/tv-mode-desk-sink"
 
+      # "on"/"off", as an argument or as the command sent over SSH, does nothing
+      # if already there; anything else toggles
+      MODE="''${1:-$SSH_ORIGINAL_COMMAND}"
+      if [ "$CURRENT_TTY" -eq 1 ]; then CURRENT_MODE=off; else CURRENT_MODE=on; fi
+      if [ "$MODE" = "$CURRENT_MODE" ]; then
+        echo "TV mode is already $MODE"
+        exit 0
+      fi
+
       if [ "$CURRENT_TTY" -eq 1 ]; then
         echo "Switching to TV Mode..."
         ${pkgs.pulseaudio}/bin/pactl get-default-sink > "$DESK_SINK_FILE"
@@ -136,7 +145,7 @@ in
   # only from tvModeKeys: ~/.ssh/authorized_keys isn't read on this port, so
   # nothing stk can write gives a shell through it.
   #
-  #   ssh -p 2222 -i ~/.ssh/id_tv stk@blahaj
+  #   ssh -p 2222 -i ~/.ssh/id_tv stk@blahaj [on|off]
   services.openssh.ports = [
     22
     tvModePort

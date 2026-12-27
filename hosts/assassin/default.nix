@@ -12,6 +12,7 @@
     inputs.disko.nixosModules.disko
     ./disko.nix
     ./home-assistant.nix
+    ./tv-mode.nix
     ./backup.nix
   ];
 
@@ -51,7 +52,7 @@
         }
       ];
       locations."/" = {
-        proxyPass = "https://192.168.88.241";
+        proxyPass = "https://192.168.88.228";
         extraConfig = ''
           proxy_ssl_verify off;
         '';
