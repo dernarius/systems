@@ -90,6 +90,9 @@ in
       Environment = [
         "XDG_RUNTIME_DIR=/run/user/1000"
         "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus"
+        # DXVK (whose DXGI D3D12 games use too) hides HDR from games without
+        # this, and Steam only sets it itself in Valve's own sessions.
+        "DXVK_HDR=1"
       ];
 
       # The magic command. Adjust the -W and -H to your TV's resolution.
