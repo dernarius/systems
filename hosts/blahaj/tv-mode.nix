@@ -11,6 +11,7 @@ let
   # `ssh-keygen -t ed25519 -f ~/.ssh/id_tv` on the device, paste the .pub here.
   tvModeKeys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKncNQOxKL95d3iR3t5yRhnmGP5XyvjmEEz1f1IFmzkk phone-tv"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFFbwH/WPJ7FkLZTRGIZMdbV5Zcy2veA2V4kVcrYUk6e root@assassin"
   ];
 in
 {
