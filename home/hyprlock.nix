@@ -52,6 +52,13 @@ let
     kill "$first" 2>/dev/null
     ${on}
   '';
+
+  # plain hyprlock here: the screens stay on at boot. Once it's unlocked, the
+  # keyring's turn.
+  login = pkgs.writeShellScript "login" ''
+    ${hyprlock}
+    exec ${config.keyring.unlockCommand}
+  '';
 in
 {
   options.hyprlock.lockCommand = lib.mkOption {
@@ -67,9 +74,8 @@ in
     description = "Start hyprlock together with sway.";
   };
 
-  # plain hyprlock here: the screens stay on at boot
   config.wayland.windowManager.sway.config.startup = lib.mkIf config.hyprlock.lockOnLogin [
-    { command = hyprlock; }
+    { command = "${login}"; }
   ];
 
   config.programs.hyprlock = {

@@ -100,6 +100,11 @@ The key is FIDO2-only (no PIV/OpenPGP), so everything goes through FIDO2
 - **hyprlock**: touch the key instead of typing. While the key is plugged
   in, hyprlock waits for the touch first (~30s, or until it's pulled out)
   before taking a password. One credential for every machine, in `u2fKeys`.
+- **keyring** (thunar's saved share passwords etc.): a second touch at login,
+  after hyprlock, when the notification asks for it (`home/keyring.nix`). The
+  key derives the keyring's password. Set up once per machine with
+  `keyring-yubikey enroll`; it prints that password as a fallback, for
+  keepass. Missed the touch: `keyring-yubikey unlock`.
 
 New workstation (or a replacement key), on that machine:
 

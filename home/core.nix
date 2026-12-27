@@ -9,6 +9,7 @@
     ./alacritty.nix
     ./rofi.nix
     ./hyprlock.nix
+    ./keyring.nix
   ];
 
   home.username = "stk";
