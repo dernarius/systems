@@ -9,7 +9,7 @@
 # system/ (BIOS files, PPSSPP's data) and saves come from the NAS through
 # RetroArch's own cloud sync, so nothing in ~/.config/retroarch is managed
 # here: it writes through symlinks, and can't update files in the store.
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
   pcee2 = pkgs.callPackage ./pcee2.nix { };
@@ -26,30 +26,44 @@ let
     grep -q '^input_vendor_id = "10462"' "$out/udev/Steam Virtual Gamepad.cfg"
     grep -q '^input_product_id = "4607"' "$out/udev/Steam Virtual Gamepad.cfg"
   '';
+
+  retroarch = pkgs.wrapRetroArch {
+    cores = with pkgs.libretro; [
+      mgba # GBA
+      melondsds # DS, has its own BIOS replacement
+      beetle-psx-hw # PS1, the same core as on Android
+      pcee2 # PS2, the same core as on Android
+      ppsspp # PSP
+    ];
+    settings.joypad_autoconfig_dir = "${autoconfig}";
+    # nixpkgs' core info doesn't know pcee2: without it RetroArch has no
+    # name or file types for the core
+    settings.libretro_info_path = "${
+      pkgs.symlinkJoin {
+        name = "libretro-core-info-pcee2";
+        paths = [
+          pcee2
+          pkgs.libretro-core-info
+        ];
+      }
+    }/share/retroarch/cores";
+  };
+
+  # Steam can't tell when a Wayland window has focus, so it would leave the
+  # controller on its desktop layout (A is Enter etc.). As an X11 window
+  # RetroArch gets its own layout, and the overlay.
+  fromSteam = pkgs.writeShellScriptBin "retroarch" ''
+    if [ -n "''${SteamGameId-}" ]; then
+      unset WAYLAND_DISPLAY
+    fi
+    exec ${lib.getExe retroarch} "$@"
+  '';
 in
 {
   environment.systemPackages = [
-    (pkgs.wrapRetroArch {
-      cores = with pkgs.libretro; [
-        mgba # GBA
-        melondsds # DS, has its own BIOS replacement
-        beetle-psx-hw # PS1, the same core as on Android
-        pcee2 # PS2, the same core as on Android
-        ppsspp # PSP
-      ];
-      settings.joypad_autoconfig_dir = "${autoconfig}";
-      # nixpkgs' core info doesn't know pcee2: without it RetroArch has no
-      # name or file types for the core
-      settings.libretro_info_path = "${
-        pkgs.symlinkJoin {
-          name = "libretro-core-info-pcee2";
-          paths = [
-            pcee2
-            pkgs.libretro-core-info
-          ];
-        }
-      }/share/retroarch/cores";
-    })
+    retroarch
+    # in front of the plain one
+    (lib.hiPrio fromSteam)
   ];
 
   # The Keychron receiver says it's a gamepad too, and games then give it
