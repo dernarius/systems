@@ -203,6 +203,16 @@ just backup-prune [host]
 restic-girlboss ...            # restic with this host's repo and credentials
 ```
 
+## WebDAV (girlboss)
+
+`/mnt/newtent/library` and `/mnt/newtent/torrents`, read-write, tailnet only,
+at `http://qunty.fyi:9800/` as user `stk` (`hosts/girlboss/webdav.nix`). The
+password isn't in the repo (copy in keepass):
+
+```
+girlboss: /etc/webdav.env                  WEBDAV_PASSWORD=<password>   (root, 0600)
+```
+
 ## offshore (offsite backups)
 
 An Orange Pi Zero3 with a USB SSD at the other site keeps a copy of

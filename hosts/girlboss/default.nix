@@ -17,6 +17,7 @@
     ./hardware-configuration.nix
     ./restic-server.nix
     ./offshore-share.nix
+    ./webdav.nix
   ];
 
   networking.hostName = "girlboss";
