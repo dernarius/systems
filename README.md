@@ -203,11 +203,17 @@ just backup-prune [host]
 restic-girlboss ...            # restic with this host's repo and credentials
 ```
 
-## WebDAV (girlboss)
+## WebDAV and SFTP (girlboss)
 
-`/mnt/newtent/library` and `/mnt/newtent/torrents`, read-write, tailnet only,
-at `http://qunty.fyi:9800/` as user `stk` (`hosts/girlboss/webdav.nix`). The
-password isn't in the repo (copy in keepass):
+`/mnt/newtent/library` and `/mnt/newtent/torrents`, read-write, tailnet only
+(`hosts/girlboss/file-share.nix`), user `stk`, one password for both:
+
+```
+http://qunty.fyi:9800/
+sftp -P 2022 stk@qunty.fyi
+```
+
+The password isn't in the repo (copy in keepass):
 
 ```
 girlboss: /etc/webdav.env                  WEBDAV_PASSWORD=<password>   (root, 0600)
