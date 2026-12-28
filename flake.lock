@@ -457,11 +457,11 @@
         "rust-overlay": "rust-overlay_2"
       },
       "locked": {
-        "lastModified": 1798485905,
-        "narHash": "sha256-3KpK3yj0IYhA2NqiqbcsLEVWe2Jr60oWT2S/xtXAUpk=",
+        "lastModified": 1798490013,
+        "narHash": "sha256-SHfylO4UptgObCYkgd9RZRaZGx60vjCEBaP0+3o5Phg=",
         "owner": "dernarius",
         "repo": "skrynia",
-        "rev": "80f1f3d9414464371eda8b9293b942a4900eea6a",
+        "rev": "ad3197507b0a3a93082fdafad252abe553fade8e",
         "type": "github"
       },
       "original": {
