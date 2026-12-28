@@ -1,18 +1,25 @@
 # Steam Deck (Jovian-NixOS): Steam's gamescope session on boot, Plasma as the
 # desktop session, decky-loader. Built on nixpkgs-unstable (Jovian only
-# tracks unstable), so no ../common, which is on the stable release.
+# tracks unstable), so no ../common/default.nix, which is for the stable hosts.
 #
-# Not reached with the YubiKey: `updater` (an RSA key) gets in over SSH and
-# has passwordless sudo. Locally built paths are signed with the `pupa` key
-# so the untrusted updater can copy them in: `just deploy-steamdeck`.
-# Installed from an offline ISO (./installer.nix, `just steamdeck-installer`).
-{ inputs, lib, pkgs, ... }:
+# In over SSH as stk with the YubiKey (../common/yubikey.nix), like every other
+# machine; `deck` is the one that plays. Deployed with `just deploy smelly`.
+# Installed from an offline ISO (./installer.nix, `just smelly-installer`).
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   imports = [
     inputs.jovian.nixosModules.default
     inputs.disko.nixosModules.disko
     ./disko.nix
+    # sshd + security-key logins for stk, run0 over SSH
+    ../common/yubikey.nix
+    ../common/retroarch.nix
   ];
 
   hardware.graphics.enable32Bit = true;
@@ -29,20 +36,18 @@
       jovianPackages = prev.jovianPackages.overrideScope (
         jfinal: jprev: {
           pipewire = jprev.pipewire.overrideAttrs (old: {
-            patches = builtins.filter (
-              p: !(lib.hasSuffix "libcamera-0.8-compat.patch" (toString p))
-            ) (old.patches or [ ]);
+            patches = builtins.filter (p: !(lib.hasSuffix "libcamera-0.8-compat.patch" (toString p))) (
+              old.patches or [ ]
+            );
           });
         }
       );
     })
   ];
 
-  nix.settings.trusted-public-keys = [
-    "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-    # `just deploy-steamdeck` signs with this one
-    "pupa:YGCsma0iqJ5pRWp85aHsY2Vz2np8B/SVWpVe8KdMNBs="
-  ];
+  # `just deploy` copies unsigned, locally built paths in as stk; wheel already
+  # gets root through run0
+  nix.settings.trusted-users = [ "@wheel" ];
 
   jovian.devices.steamdeck.enable = true;
   jovian.decky-loader.enable = true;
@@ -59,8 +64,28 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  networking.hostName = "steamdeck";
+  # splash instead of boot messages; everything still lands in the journal
+  boot.plymouth.enable = true;
+  boot.consoleLogLevel = 3;
+  boot.kernelParams = [
+    "quiet"
+    "udev.log_level=3"
+    "systemd.show_status=auto"
+    # The panel is a portrait 800x1280 one mounted on its side. The kernel has
+    # the same orientation in its quirks for both the LCD and the OLED deck;
+    # this sets it whatever the DMI data or the mode. Plymouth and the console
+    # both turn the picture by it.
+    "video=eDP-1:panel_orientation=right_side_up"
+  ];
+
+  networking.hostName = "smelly";
   networking.networkmanager.enable = true;
+
+  # `run0 tailscale up` once after the install
+  services.tailscale = {
+    enable = true;
+    useRoutingFeatures = "client";
+  };
 
   time.timeZone = "Europe/Vilnius";
 
@@ -78,22 +103,15 @@
     initialPassword = "deck";
   };
 
-  users.users.updater = {
+  # no password: in over SSH with the YubiKey, then run0, which skips
+  # authentication in a remote session
+  users.users.stk = {
     isNormalUser = true;
-    hashedPassword = "!";
-    description = "Remote update user";
+    description = "Stanislovas";
     extraGroups = [
       "networkmanager"
       "wheel"
     ];
-    openssh.authorizedKeys.keys = [
-      "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDnikyii9BwB+mC11O/5IWB5cAM8EAod4CQB3yzR2j9zdx90uehdR9Nhuwm9PZgXznbnMHgf1pTLjyjkiYOOqdrv9xw3JgjoZvP7BuNDxqGBLRsjo9473GjJg2BkIcQWSQ99FhPPu2cb5aaLH3zG9ayiIR/1Zk9zUj7pf1ALoksUUdoDO42h9jSY6OxvutVKAvLRUnxa8x1doVs6+SC+Ott7zLrhjk9CLZgJpkjiExGxGYpw+/wbev3vc4aXB0PS0I2rvgeyXSkcMi+3AHuw8UrTq1ari8suAOpWBNbyN2g8hFO45gXc8R/hPF3hV1GIbScIjFZarKxqON8lhyTNdlWXjnYEaM6BCKicuzeKmUK2wfSV52ZYJE5gnutENqNi19dWOlxWltIWqO/ZcN1tBPbvsCyPUzD0fcHVqXhuX/JQMBpUYMCg4430Pb4KM/pP9WVNlPAeo1O/0BpvZkbnnjqkvKL3xaUC7P0vXvQ/txKqRDtQUgTy1tUc5mBPkWizFk= stk@sugoi"
-    ];
-  };
-
-  services.openssh = {
-    enable = true;
-    settings.PasswordAuthentication = false;
   };
 
   services.pipewire = {
@@ -104,7 +122,7 @@
 
   services.xserver.enable = true;
 
-  # reachable as steamdeck.local for `just deploy-steamdeck`
+  # reachable as smelly.local on the LAN
   services.avahi = {
     enable = true;
     openFirewall = true;
@@ -113,21 +131,6 @@
       publish-addresses = true;
       publish-workstation = true;
     };
-  };
-
-  security.sudo = {
-    enable = true;
-    extraRules = [
-      {
-        users = [ "updater" ];
-        commands = [
-          {
-            command = "ALL";
-            options = [ "NOPASSWD" ];
-          }
-        ];
-      }
-    ];
   };
 
   system.stateVersion = "24.05"; # Did you read the comment?

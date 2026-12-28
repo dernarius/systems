@@ -1,5 +1,5 @@
 {
-  description = "NixOS + home-manager configs for gnocchi (laptop), blahaj (desktop), girlboss (headless NAS), assassin (Raspberry Pi 5, Home Assistant), offshore (Orange Pi Zero3, offsite backups) and steamdeck (Steam Deck, Jovian)";
+  description = "NixOS + home-manager configs for gnocchi (laptop), blahaj (desktop), girlboss (headless NAS), assassin (Raspberry Pi 5, Home Assistant), offshore (Orange Pi Zero3, offsite backups) and smelly (Steam Deck, Jovian)";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-26.11";
@@ -27,7 +27,7 @@
     # hits (see hosts/common/desktop.nix). Tracks main, not release tags, so
     # a plain `nix flake update` moves the Pi along, its NixOS release included.
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
-    # Steam Deck support (steamdeck). Only tracks nixos-unstable, so the deck
+    # Steam Deck support (smelly). Only tracks nixos-unstable, so the deck
     # is built on nixpkgs-unstable; tracks the default branch like
     # nixos-raspberrypi, so a plain `nix flake update` moves it.
     jovian = {
@@ -99,23 +99,23 @@
           specialArgs = { inherit inputs; };
           modules = [ ./hosts/offshore ];
         };
-        # Steam Deck on nixpkgs-unstable (Jovian); no ./hosts/common
-        steamdeck = nixpkgs-unstable.lib.nixosSystem {
+        # Steam Deck on nixpkgs-unstable (Jovian); no ./hosts/common/default.nix
+        smelly = nixpkgs-unstable.lib.nixosSystem {
           inherit system;
           specialArgs = { inherit inputs; };
-          modules = [ ./hosts/steamdeck ];
+          modules = [ ./hosts/smelly ];
         };
       };
 
-      # offline installer ISO for the deck: `just steamdeck-installer`
-      packages.${system}.steamdeck-installer =
+      # offline installer ISO for the deck: `just smelly-installer`
+      packages.${system}.smelly-installer =
         (nixpkgs-unstable.lib.nixosSystem {
           inherit system;
           specialArgs = {
             inherit inputs;
-            steamdeck = self.nixosConfigurations.steamdeck.config.system.build.toplevel;
+            smelly = self.nixosConfigurations.smelly.config.system.build.toplevel;
           };
-          modules = [ ./hosts/steamdeck/installer.nix ];
+          modules = [ ./hosts/smelly/installer.nix ];
         }).config.system.build.isoImage;
 
       # one-off SD card that installs offshore: `just offshore-installer`

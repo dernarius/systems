@@ -97,15 +97,9 @@ offshore-installer: stage
     nix build .#packages.aarch64-linux.offshore-installer
     @ls -lh result/sd-image/
 
-# build the Steam Deck, sign it with the pupa key and switch it over the LAN as updater
-deploy-steamdeck target="updater@steamdeck.local": stage
-    nix build .#nixosConfigurations.steamdeck.config.system.build.toplevel
-    nix store sign --key-file <(cat ~/.ssh/pupa-nix.key) -r ./result
-    nixos-rebuild boot --flake .#steamdeck --target-host {{ target }} --sudo
-
 # build the Steam Deck's offline installer ISO (run `install-offline` on it)
-steamdeck-installer: stage
-    nix build .#packages.x86_64-linux.steamdeck-installer
+smelly-installer: stage
+    nix build .#packages.x86_64-linux.smelly-installer
     @ls -lh result/iso/
 
 ### reinstalling over SSH (nixos-anywhere + disko)

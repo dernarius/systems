@@ -1,12 +1,12 @@
 # Offline installer ISO for the Steam Deck: the minimal NixOS ISO with the
-# whole steamdeck system already in its store. Boot it (Ventoy or a plain USB
+# whole smelly system already in its store. Boot it (Ventoy or a plain USB
 # stick) and run `install-offline`: it WIPES the NVMe per ./disko.nix and
-# installs without touching the network. `just steamdeck-installer` builds it.
+# installs without touching the network. `just smelly-installer` builds it.
 {
   inputs,
   modulesPath,
   pkgs,
-  steamdeck,
+  smelly,
   ...
 }:
 
@@ -19,7 +19,7 @@ in
   environment.etc."disk-config.nix".source = ./disko.nix;
 
   environment.systemPackages = [
-    steamdeck
+    smelly
     disko
   ];
 
@@ -29,7 +29,7 @@ in
       sudo ${disko}/bin/disko --mode destroy,format,mount /etc/disk-config.nix
 
       echo "2. Installing the system from the ISO's store..."
-      sudo nixos-install --system ${steamdeck} --root /mnt --no-root-passwd
+      sudo nixos-install --system ${smelly} --root /mnt --no-root-passwd
 
       echo "3. Done, unmounting..."
       sudo umount -R /mnt

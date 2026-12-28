@@ -42,11 +42,11 @@ hosts/
     disko.nix        SSD layout: ext4 /boot + btrfs (@root, @nix, @backup)
     pull.nix         nightly rsync pull from girlboss + btrbk snapshots
     installer.nix    one-off installer SD image (`just offshore-installer`)
-  steamdeck/         Steam Deck (Jovian-NixOS, nixpkgs-unstable): gamescope Steam
-                     session + Plasma, decky-loader; no ../common, no YubiKey;
-                     pushed signed with `just deploy-steamdeck`
+  smelly/            Steam Deck (Jovian-NixOS, nixpkgs-unstable): gamescope Steam
+                     session + Plasma, decky-loader; from ../common only
+                     yubikey.nix and retroarch.nix; pushed with `just deploy`
     disko.nix        NVMe layout: ESP + ext4 root
-    installer.nix    offline installer ISO (`just steamdeck-installer`)
+    installer.nix    offline installer ISO (`just smelly-installer`)
 
 home/
   default.nix        the full home config: core + packages + backup
@@ -284,21 +284,21 @@ On the new system (`ssh stk@<ip>`):
 
 U-Boot itself only changes with `flash-uboot`, never with a deploy.
 
-## steamdeck (Jovian)
+## smelly (Steam Deck, Jovian)
 
 Jovian-NixOS only tracks nixos-unstable, so the deck is built on
-`nixpkgs-unstable` and skips `hosts/common`. It keeps its own access: the
-`updater` user (an RSA key, passwordless sudo), not stk with the YubiKey.
-updater isn't a trusted nix user, so the closure is signed with the `pupa`
-key (`~/.ssh/nix.gpg`) before it's copied over:
+`nixpkgs-unstable` and only takes `yubikey.nix` and `retroarch.nix` from
+`hosts/common`. Steam runs as `deck`; stk is for SSH, with the YubiKey:
 
 ```sh
-just deploy-steamdeck      # build, sign, switch updater@steamdeck.local (same LAN)
+just deploy smelly                      # over tailscale
+just deploy smelly stk@smelly.local     # same LAN
 ```
 
-Fresh install: `just steamdeck-installer`, boot `result/iso/*.iso` (Ventoy
+Fresh install: `just smelly-installer`, boot `result/iso/*.iso` (Ventoy
 or dd), run `install-offline`. It wipes the NVMe per
-`hosts/steamdeck/disko.nix` and installs from the ISO's store, no network.
+`hosts/smelly/disko.nix` and installs from the ISO's store, no network. Then
+`run0 tailscale up` over SSH (`ssh stk@smelly.local`).
 
 ## Migrating from the old `~/.config` repos
 
