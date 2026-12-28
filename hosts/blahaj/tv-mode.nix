@@ -111,8 +111,10 @@ in
       # signals ALLM (the TV's low-latency mode) while VRR is active.
       # HDR in games also needs the WSI layer (programs.gamescope.enableWsi below),
       # which only the configured Steam package has in its FHS environment.
+      # -steamos3 is what Valve's own session passes; without it Big Picture seems
+      # to lose track of its focus (no highlight on Play, dead on-screen keyboard).
       # You may need to verify the output name (-O) is exactly HDMI-A-1 using swaymsg -t get_outputs
-      ExecStart = "${pkgs.gamescope}/bin/gamescope -e -W 3840 -H 2160 -r 120 --adaptive-sync --hdr-enabled -O HDMI-A-1 -- ${pkgs.libcap}/bin/capsh --caps= -- -c 'exec ${config.programs.steam.package}/bin/steam -gamepadui'";
+      ExecStart = "${pkgs.gamescope}/bin/gamescope -e -W 3840 -H 2160 -r 120 --adaptive-sync --hdr-enabled -O HDMI-A-1 -- ${pkgs.libcap}/bin/capsh --caps= -- -c 'exec ${config.programs.steam.package}/bin/steam -steamos3 -gamepadui'";
       Restart = "no";
     };
   };
