@@ -79,6 +79,9 @@
     wantedBy = [ "multi-user.target" ];
     serviceConfig = {
       Type = "oneshot";
+      # the rule outlives the service, and adding it twice is an error: drop the
+      # old one first ("-": there is none after a boot)
+      ExecStartPre = "-${pkgs.iproute2}/bin/ip rule del to 10.10.10.0/30 lookup main priority 5260";
       ExecStart = "${pkgs.iproute2}/bin/ip rule add to 10.10.10.0/30 lookup main priority 5260";
       RemainAfterExit = true;
     };
