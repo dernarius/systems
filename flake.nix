@@ -34,6 +34,11 @@
       url = "github:Jovian-Experiments/Jovian-NixOS";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+    # downloads games from the NAS, next to RetroArch (hosts/common/retroarch.nix)
+    skrynia = {
+      url = "github:dernarius/skrynia";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

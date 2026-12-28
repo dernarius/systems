@@ -403,7 +403,8 @@
         "nixos-hardware": "nixos-hardware",
         "nixos-raspberrypi": "nixos-raspberrypi",
         "nixpkgs": "nixpkgs_4",
-        "nixpkgs-unstable": "nixpkgs-unstable"
+        "nixpkgs-unstable": "nixpkgs-unstable",
+        "skrynia": "skrynia"
       }
     },
     "rust-overlay": {
@@ -424,6 +425,48 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_2": {
+      "inputs": {
+        "nixpkgs": [
+          "skrynia",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798360360,
+        "narHash": "sha256-o/hgIfdzx63lANwiyxBLifR23vVS6jK6mreNfvka6Fo=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "571aca634c15edf0765a67167a4aa999f04324fe",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "skrynia": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay_2"
+      },
+      "locked": {
+        "lastModified": 1798485905,
+        "narHash": "sha256-3KpK3yj0IYhA2NqiqbcsLEVWe2Jr60oWT2S/xtXAUpk=",
+        "owner": "dernarius",
+        "repo": "skrynia",
+        "rev": "80f1f3d9414464371eda8b9293b942a4900eea6a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "dernarius",
+        "repo": "skrynia",
         "type": "github"
       }
     }

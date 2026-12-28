@@ -13,7 +13,7 @@ hosts/
                      tailscale, avahi, ...)
     desktop.nix      graphical machines only: greetd, swayfx, pipewire,
                      bluetooth, keyd, thunar, beep (pcspkr), steam (gaming.nix),
-                     RetroArch (retroarch.nix)
+                     RetroArch and Skrynia (retroarch.nix)
     secure-boot.nix  lanzaboote + boot TOTP, imported per host
     serial-totp.nix  boot TOTP as text lines on a serial/USB-serial port (headless)
     yubikey.nix      sshd + keys, hyprlock/run0 by touch, run0 over SSH

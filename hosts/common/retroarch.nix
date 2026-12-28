@@ -1,4 +1,5 @@
-# RetroArch with cores for GBA, DS, PS1, PS2 and PSP.
+# RetroArch with cores for GBA, DS, PS1, PS2 and PSP, and Skrynia to download
+# games from the NAS.
 #
 # Installed system-wide rather than through home-manager, so that it has the
 # same path as the other emulators in Steam's shortcuts, one that survives
@@ -9,7 +10,12 @@
 # system/ (BIOS files, PPSSPP's data) and saves come from the NAS through
 # RetroArch's own cloud sync, so nothing in ~/.config/retroarch is managed
 # here: it writes through symlinks, and can't update files in the store.
-{ lib, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   pcee2 = pkgs.callPackage ./pcee2.nix { };
@@ -64,6 +70,8 @@ in
     retroarch
     # in front of the plain one
     (lib.hiPrio fromSteam)
+    # set up in the app: its config has the WebDAV password in plain text
+    inputs.skrynia.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   # The Keychron receiver says it's a gamepad too, and games then give it
