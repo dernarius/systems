@@ -5,7 +5,10 @@
 
 {
   # SSH (keys, sshd), hyprlock unlock, sudo/run0 over SSH
-  imports = [ ./yubikey.nix ];
+  imports = [
+    ./yubikey.nix
+    ./signing.nix
+  ];
 
   # ZFS hosts override this with a kernel ZFS supports
   boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;

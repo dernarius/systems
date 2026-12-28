@@ -9,6 +9,7 @@
   imports = [
     # sshd + security-key logins for stk, run0 over SSH
     ../common/yubikey.nix
+    ../common/signing.nix
     inputs.disko.nixosModules.disko
     ./board.nix
     ./disko.nix

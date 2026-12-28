@@ -9,6 +9,7 @@
   imports = [
     # sshd + security-key logins for stk, run0 over SSH
     ../common/yubikey.nix
+    ../common/signing.nix
     inputs.disko.nixosModules.disko
     ./disko.nix
     ./home-assistant.nix
@@ -35,10 +36,6 @@
     # `just deploy` copies unsigned, locally built paths in as stk; wheel
     # already gets root through run0
     trusted-users = [ "@wheel" ];
-    trusted-public-keys = [
-      "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-      "pupa:YGCsma0iqJ5pRWp85aHsY2Vz2np8B/SVWpVe8KdMNBs="
-    ];
   };
 
   # fancy bravia tv wants SSL over the local network, but HA doesn't speak it

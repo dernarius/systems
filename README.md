@@ -17,6 +17,7 @@ hosts/
     secure-boot.nix  lanzaboote + boot TOTP, imported per host
     serial-totp.nix  boot TOTP as text lines on a serial/USB-serial port (headless)
     yubikey.nix      sshd + keys, hyprlock/run0 by touch, run0 over SSH
+    signing.nix      trust builds signed with the pupa key (`just deploy`)
   gnocchi/           ThinkPad: nixos-hardware, tlp, lid/upower, fprint, ollama-vulkan (disabled, broken build)
     home.nix         laptop-only home bits: kanshi, batsignal, touchpad, battery
   blahaj/            desktop: AMD, xpadneo, ratbagd, sshd, ollama-rocm, TV mode
@@ -28,7 +29,7 @@ hosts/
     restic-server.nix append-only restic rest-server the desktops back up to
     offshore-share.nix read-only rsync module offshore pulls the repos from
   assassin/          Raspberry Pi 5 (nixos-raspberrypi): Home Assistant; no
-                     ../common, only yubikey.nix; built on a desktop and
+                     ../common, only yubikey.nix and signing.nix; built on a desktop and
                      pushed with `just deploy`
     disko.nix        NVMe layout: firmware partition + ext4 root
     home-assistant.nix HA + the bravia custom component; rooms/ hold the
@@ -37,14 +38,14 @@ hosts/
     backup.nix       nightly restic of /var/lib/hass to girlboss
   offshore/          Orange Pi Zero3 (1 GB) at the other site: offsite copy of
                      girlboss's restic repos on a USB SSD; plain nixpkgs, no
-                     ../common, only yubikey.nix; pushed with `just deploy`
+                     ../common, only yubikey.nix and signing.nix; pushed with `just deploy`
     board.nix        U-Boot in SPI flash, extlinux, USB root, `flash-uboot`
     disko.nix        SSD layout: ext4 /boot + btrfs (@root, @nix, @backup)
     pull.nix         nightly rsync pull from girlboss + btrbk snapshots
     installer.nix    one-off installer SD image (`just offshore-installer`)
   smelly/            Steam Deck (Jovian-NixOS, nixpkgs-unstable): gamescope Steam
                      session + Plasma, decky-loader; from ../common only
-                     yubikey.nix and retroarch.nix; pushed with `just deploy`
+                     yubikey.nix, signing.nix and retroarch.nix; pushed with `just deploy`
     disko.nix        NVMe layout: ESP + ext4 root
     installer.nix    offline installer ISO (`just smelly-installer`)
 
@@ -287,8 +288,10 @@ U-Boot itself only changes with `flash-uboot`, never with a deploy.
 ## smelly (Steam Deck, Jovian)
 
 Jovian-NixOS only tracks nixos-unstable, so the deck is built on
-`nixpkgs-unstable` and only takes `yubikey.nix` and `retroarch.nix` from
-`hosts/common`. Steam runs as `deck`; stk is for SSH, with the YubiKey:
+`nixpkgs-unstable` and only takes `yubikey.nix`, `signing.nix` and
+`retroarch.nix` from `hosts/common`. Steam runs as `deck`; stk is for SSH, with the YubiKey. The
+deck only accepts signed builds; `just deploy` signs every host's with the
+`pupa` key (`~/.ssh/pupa-nix.key`):
 
 ```sh
 just deploy smelly                      # over tailscale

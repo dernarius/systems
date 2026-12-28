@@ -19,6 +19,7 @@
     ./disko.nix
     # sshd + security-key logins for stk, run0 over SSH
     ../common/yubikey.nix
+    ../common/signing.nix
     ../common/retroarch.nix
   ];
 
@@ -45,9 +46,8 @@
     })
   ];
 
-  # `just deploy` copies unsigned, locally built paths in as stk; wheel already
-  # gets root through run0
-  nix.settings.trusted-users = [ "@wheel" ];
+  # stk deliberately isn't a trusted nix user: locally built paths only get in
+  # signed with the `pupa` key (../common/signing.nix), which `just deploy` does
 
   jovian.devices.steamdeck.enable = true;
   jovian.decky-loader.enable = true;
@@ -62,6 +62,9 @@
   };
 
   boot.loader.systemd-boot.enable = true;
+  # the firmware's landscape text mode; the default one has the generation menu
+  # sideways (the kernel's panel_orientation below comes too late for it)
+  boot.loader.systemd-boot.consoleMode = "5";
   boot.loader.efi.canTouchEfiVariables = true;
 
   # splash instead of boot messages; everything still lands in the journal

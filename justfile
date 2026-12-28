@@ -87,8 +87,13 @@ repl:
 
 ### remote hosts
 
-# build a host here (aarch64 through binfmt emulation for assassin), copy it over SSH and switch
+# build a host here (aarch64 through binfmt emulation for assassin), sign it with the pupa key, copy it over SSH and switch
 deploy host target=("stk@" + host): stage
+    #!/usr/bin/env bash
+    set -euo pipefail
+    out=$(nix build --no-link --print-out-paths \
+        .#nixosConfigurations.{{ host }}.config.system.build.toplevel)
+    nix store sign --key-file ~/.ssh/pupa-nix.key -r "$out"
     nixos-rebuild switch --flake .#{{ host }} --target-host {{ target }} \
         --elevate run0 --no-reexec
 
